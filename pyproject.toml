@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools==80.9.0","wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edition-switchyard"
+version = "0.1.0"
+description = "Test the reader journeys between languages and editions of a built documentation site, and replay selected navigation repairs."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{name = "Edition Switchyard contributors"}]
+
+[project.scripts]
+edition-switchyard = "edition_switchyard.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Master-626/edition-switchyard"
+Issues = "https://github.com/Master-626/edition-switchyard/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+edition_switchyard = ["static/*"]
+

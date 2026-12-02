@@ -1,0 +1,43 @@
+name: Edition gates and real reader journeys
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions: {contents: read}
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: '3.11'}
+          - {os: windows-latest, python: '3.12'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with: {python-version: "${{ matrix.python }}"}
+      - run: |
+          python -m pip install --require-hashes -r requirements-build.lock
+          python -m build --wheel --no-isolation
+          python -m pip install --no-index --no-deps --find-links dist edition-switchyard==0.1.0
+          edition-switchyard --version
+          python -m unittest discover -s tests -v
+          python examples/verify_handoff.py
+      - name: Click real reader routes, then review and download a patch in Chromium
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.63.0
+          npx playwright-core install --with-deps chromium
+          python examples/verify_handoff.py --browser
+          edition-switchyard fixtures "$RUNNER_TEMP/inputs"
+          edition-switchyard -w "$RUNNER_TEMP/switchyard" demo
+          edition-switchyard -w "$RUNNER_TEMP/switchyard" serve --port 18769 > "$RUNNER_TEMP/switchyard.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:18769/ >/dev/null && break; sleep 1; done
+          node scripts/browser.cjs http://127.0.0.1:18769 "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/inputs"
