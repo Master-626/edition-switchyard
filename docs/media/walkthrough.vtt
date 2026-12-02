@@ -1,38 +1,42 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:03.505
+00:00:00.000 --> 00:00:03.443
 Compare two original offline documentation ZIPs against seven expected reader journeys and alternate-language declarations.
 
 2
-00:00:03.505 --> 00:00:07.880
+00:00:03.443 --> 00:00:06.131
 The page opens, but the French version switch lands on the English installation guide. Trace the intended and actual destination.
 
 3
-00:00:07.880 --> 00:00:10.527
-The same-edition English link reaches a real page but asks for binaries instead of packages. Leave it unselected for the first patch.
+00:00:06.131 --> 00:00:15.103
+Read the trace in order: edition, language, topic and section. Language is the mismatch, even after the motion stops.
 
 4
-00:00:10.527 --> 00:00:13.790
-There is no French authentication page in the new edition. The contract explicitly permits that edition’s French homepage.
+00:00:15.103 --> 00:00:17.844
+The same-edition English link reaches a real page but asks for binaries instead of packages. Leave it unselected for the first patch.
 
 5
-00:00:13.790 --> 00:00:19.261
-Export only the selected version-switch href. Download the actual new ZIP and JSON report; unaffected faults must remain visible.
+00:00:17.844 --> 00:00:21.198
+There is no French authentication page in the new edition. The contract explicitly permits that edition’s French homepage.
 
 6
-00:00:19.261 --> 00:00:27.786
-Use the downloaded bytes as the next candidate. Three issues remain, proving that an unchecked change was not silently applied.
+00:00:21.198 --> 00:00:26.735
+Export only the selected version-switch href. Download the actual new ZIP and JSON report; unaffected faults must remain visible.
 
 7
-00:00:27.786 --> 00:00:31.862
-The English alternate still points into version 2.0 instead of 1.4. Fix its href without adding a missing switcher.
+00:00:26.735 --> 00:00:35.279
+Use the downloaded bytes as the next candidate. Three issues remain, proving that an unchecked change was not silently applied.
 
 8
-00:00:31.862 --> 00:00:42.590
-Repair the remaining two hrefs, then re-import that ZIP. A missing return switcher cannot be repaired by changing a URL.
+00:00:35.279 --> 00:00:39.385
+The English alternate still points into version 2.0 instead of 1.4. Fix its href without adding a missing switcher.
 
 9
-00:00:42.590 --> 00:00:56.013
+00:00:39.385 --> 00:00:49.989
+Repair the remaining two hrefs, then re-import that ZIP. A missing return switcher cannot be repaired by changing a URL.
+
+10
+00:00:49.989 --> 00:01:03.381
 Import the independently corrected archive. All seven checks are now acceptable, including the explicitly permitted home fallback.
 

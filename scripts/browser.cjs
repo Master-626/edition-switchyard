@@ -12,7 +12,7 @@ const fixture=n=>path.resolve(fixtures,n);
 for(const n of ['old.zip','new.zip','corrected.zip','contract.json'])if(!fs.existsSync(fixture(n)))throw Error('Missing demo fixture '+n);
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 (async()=>{const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{});
-const c=await browser.newContext({viewport,deviceScaleFactor:1,reducedMotion:'reduce',...(record?{recordVideo:{dir:out,size:viewport}}:{})});
+const c=await browser.newContext({viewport,deviceScaleFactor:1,reducedMotion:record?'no-preference':'reduce',...(record?{recordVideo:{dir:out,size:viewport}}:{})});
 let p;const t0=performance.now()/1000,scenes=[],shots=[],exceptions=[],external=[],exports=[];
 const time=()=>+(performance.now()/1000-t0).toFixed(3);
 try{
@@ -31,8 +31,20 @@ try{
  const reopen=async candidate=>{await click('#new-audit');await q('#zip-old').setInputFiles(fixture('old.zip'));await q('#zip-new').setInputFiles(candidate);await q('#contract-file').setInputFiles(fixture('contract.json'));await hold(1000);await click('#open-files');await q('#open-files').waitFor({state:'hidden'});await click('#tab-proof');};
  scene('Open the release proof','Compare two original offline documentation ZIPs against seven expected reader journeys and alternate-language declarations.');
  await p.goto(url,{waitUntil:'networkidle'});await q('#tab-proof').waitFor();await hold(1500);assert.equal(await list('errors'),4);
+ // Real keyboard regression: enter a non-current check, keep its focus, then Tab forward.
+ const tabCheck=async(id)=>{for(let n=0;n<55;n++){if(await p.evaluate(id=>document.activeElement?.matches('.check')&&document.activeElement.dataset.id===id,id))return;await p.keyboard.press('Tab');}throw Error('Cannot tab to '+id);};
+ await tabCheck('switch-edition');await p.keyboard.press('Enter');await p.waitForFunction(()=>document.activeElement?.matches('.check[data-id="switch-edition"]'));
+ await tabCheck('switch-language');await p.keyboard.press('Enter');
+ await p.waitForFunction(()=>document.activeElement?.matches('.check[data-id="switch-language"]')&&/Switch language/i.test(document.querySelector('#check-proof').innerText),{},{timeout:3500});
+ const focusAfterEnter=await p.evaluate(()=>document.activeElement.dataset.id);await p.keyboard.press('Tab');
+ const focusAfterTab=await p.evaluate(()=>({tag:document.activeElement.tagName,id:document.activeElement.id,checkId:document.activeElement.dataset.id||null,notFirst:document.activeElement!==document.querySelector('.check')}));
+ assert.equal(focusAfterEnter,'switch-language');assert(focusAfterTab.notFirst&&focusAfterTab.tag!=='BODY','Tab jumped back to the start of the check list');
+ const keyboardRegression={from:'switch-edition',focusAfterEnter,focusAfterTab};
  scene('Inspect a misrouted switch','The page opens, but the French version switch lands on the English installation guide. Trace the intended and actual destination.');
- const journey=await choose('switch-edition');assert(/fr20\.install|fr\/2\.0\/setup/.test(journey));assert(/en20\.install|en\/2\.0\/setup/.test(journey));await snap('journey');await q('#toggle-edit').check();await hold(1250);
+ const journey=await choose('switch-edition');assert(/fr20\.install|fr\/2\.0\/setup/.test(journey));assert(/en20\.install|en\/2\.0\/setup/.test(journey));await snap('journey');
+ scene('Locate the mismatching segment','Read the trace in order: edition, language, topic and section. Language is the mismatch, even after the motion stops.');
+ const trace=q('#journey-trace');await click(trace.locator('summary'));await hold(1150);if(await q('#replay-trace').isVisible())await click('#replay-trace');
+ await trace.locator('.trace-step[data-segment="language"][data-state="mismatch"]').waitFor();await hold(1050);await snap('trace');await click(trace.locator('summary'));await q('#toggle-edit').check();await hold(1250);
  scene('Inspect the section anchor','The same-edition English link reaches a real page but asks for binaries instead of packages. Leave it unselected for the first patch.');
  const anchor=await choose('switch-language');assert(anchor.includes('binaries')&&anchor.includes('packages'));await snap('anchor');
  scene('Recognize a permitted fallback','There is no French authentication page in the new edition. The contract explicitly permits that edition’s French homepage.');
@@ -50,11 +62,12 @@ try{
  await choose('switch-edition');await hold(1250);await snap('recheck');await hold(1600);
  assert.equal(exceptions.length,0);assert.equal(external.length,0);
  fs.writeFileSync(path.join(out,'chapters.json'),JSON.stringify({scenes,end:time()},null,2));
- fs.writeFileSync(path.join(out,'e2e.json'),JSON.stringify({result:'passed',browser:browser.version(),viewport,shots,exports,exceptions,external},null,2));
+ fs.writeFileSync(path.join(out,'e2e.json'),JSON.stringify({result:'passed',browser:browser.version(),viewport,shots,exports,keyboardRegression,exceptions,external},null,2));
  console.log('PASS: documented fallback; re-imported workbench failure counts 4 → 3 → 1 → 0; real ZIPs downloaded and re-imported.');
 }catch(e){if(p){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(out,'failure.txt'),await p.locator('body').innerText().catch(()=>''));}throw e;}
 finally{await c.close();if(record&&p)console.log('Raw video:',await p.video().path());await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
 
 
 

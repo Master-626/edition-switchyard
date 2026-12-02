@@ -8,3 +8,6 @@ Use fresh locations: the check deliberately saves a patch selection, exports new
 4. Run `node scripts/browser.cjs http://127.0.0.1:8769 ./proof-evidence ./switch-fixtures`. The evidence includes genuine browser screenshots and hashes of both ZIP/report downloads.
 
 If using an installed Chrome, set `CHROME_PATH` to its executable. To save a raw WebM, run `npx playwright-core install ffmpeg` and set `RECORD_VIDEO=1`. These tools are optional QA dependencies, not requirements for using the workbench.
+## Keyboard, motion and narrow-view inspection
+
+On a **fresh demo** use `node scripts/visual.cjs http://127.0.0.1:8769 ./visual-evidence after`. The probe opens independent browser contexts, inspects 1440 / 390 / 320 px viewports, exercises a keyboard-only export and measures real animation timings. A separate inspector stylesheet disables animation in the fallback test; the normal and reduced-motion tests do not modify CSS. See [the visual acceptance notes](../docs/visual-acceptance.md).

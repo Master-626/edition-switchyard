@@ -1,6 +1,6 @@
 # Edition Switchyard
 
-[中文](README.zh-CN.md) · [Watch the release desk](https://master-626.github.io/edition-switchyard/watch.html) · [Download the wheel](https://github.com/Master-626/edition-switchyard/releases/latest)
+[中文](README.zh-CN.md) · [Watch the release desk](https://master-626.github.io/edition-switchyard/watch.html) · [Visual & keyboard acceptance](docs/visual-acceptance.md) · [Download the wheel](https://github.com/Master-626/edition-switchyard/releases/latest)
 
 [![Edition Switchyard working on the Harbor Handbook](docs/media/cover.png)](https://master-626.github.io/edition-switchyard/watch.html)
 
@@ -26,6 +26,8 @@ edition-switchyard -w reader-workbench serve --port 8769
 ```
 
 Open **http://127.0.0.1:8769/**. Bring a ZIP of each built site and an independent release contract (not a link graph guessed from the candidate). The workbench never opens an imported site in your browser or runs its scripts.
+
+Open the journey trace to compare the promised and observed **edition → language → topic → fragment** step by step. Reduced-motion users see the same labeled comparison without the scan animation. You can select a non-first check with Enter and keep your place in the list.
 
 ![Inspect a real reader journey](docs/media/journey.png)
 

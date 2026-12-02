@@ -1,6 +1,6 @@
 # Edition Switchyard · 手册换版校对台
 
-[English](README.md) · [公开操作实录](https://master-626.github.io/edition-switchyard/watch.html) · [安装包](https://github.com/Master-626/edition-switchyard/releases/latest)
+[English](README.md) · [公开操作实录](https://master-626.github.io/edition-switchyard/watch.html) · [桌面、窄屏、键盘与静态回退实测](docs/visual-acceptance.md) · [安装包](https://github.com/Master-626/edition-switchyard/releases/latest)
 
 ![真实工作台](docs/media/cover.png)
 
@@ -17,6 +17,8 @@ edition-switchyard -w reader-workbench serve --port 8769
 ```
 
 打开 http://127.0.0.1:8769/ 。样例的 7 条读者路径中，候选版错了 4 条：跳错语言、跳到不存在的段落、缺少返回 LTS 的按钮、页头语言替代项指向错版。另有一条法语首页回落是合同明确允许的，不应算错。勾选三项能确定目标的 href 修订，导出新 ZIP 和报告后，会留下 **1 项**待作者补按钮；工具不会替你编造这个控件。另行导入补全的 corrected.zip 后 7 项全部通过，原始记录不会变绿。
+
+展开路径对照可逐段核实“版本 → 语言 → 文章 → 锚点”；减少动态模式使用同一份静态文字，不靠颜色或动画才看得出故障。键盘选中非首项并按 Enter 后，焦点保留在该项，继续按 Tab 可以顺序进入下一项。
 
 ### CLI 与独立验收
 

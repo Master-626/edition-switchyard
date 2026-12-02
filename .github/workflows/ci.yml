@@ -41,3 +41,14 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:18769/ >/dev/null && break; sleep 1; done
           node scripts/browser.cjs http://127.0.0.1:18769 "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/inputs"
+      - name: Verify non-first keyboard activation, responsive layouts, and motion fallback
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          edition-switchyard -w "$RUNNER_TEMP/visual-review" demo
+          edition-switchyard -w "$RUNNER_TEMP/visual-review" serve --port 18770 > "$RUNNER_TEMP/visual.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:18770/ >/dev/null && break; sleep 1; done
+          node scripts/visual.cjs http://127.0.0.1:18770 "$RUNNER_TEMP/visual-evidence" after

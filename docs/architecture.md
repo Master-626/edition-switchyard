@@ -38,3 +38,7 @@ Use the tagged Git checkout in a new virtual environment: `python -m pip install
 Each archive is limited to 32 MiB, 4,096 entries and 128 MiB of declared uncompressed data. A tracked UTF-8 HTML page may be at most 1 MiB; the parser budget is 12 MiB per archive. A contract is at most 256 KiB, 512 manifest pages and 2,048 journeys plus alternates combined. These bounds do not guarantee a particular latency. An unchanged static page is not a test of a user's in-app state or CDN redirect configuration.
 
 Detached validation checks exact repaired ZIP bytes. Preserve the build toolchain as well as the inputs if an export must be reproduced later: a different compression library may encode the same uncompressed members differently. A digest mismatch is not silently accepted.
+
+## Interaction evidence
+
+In the proof index, activating a row with Enter preserves focus on that same logical row even when its detail is redrawn. The trace reads actual values from the old and candidate checks; four labeled steps compare edition, language, topic and fragment. The ordinary-motion scan proceeds along those steps. The reduced-motion and animation-disabled states expose the same values and differences immediately. The Chromium workflow exercises a non-first item, saves a selection with Space, exports via keyboard, and reads the resulting download. It checks desktop plus 390px and 320px layouts, not just a CSS breakpoint.
