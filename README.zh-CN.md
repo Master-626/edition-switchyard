@@ -31,4 +31,28 @@ edition-switchyard -w reader-workbench gate
 
 门禁 0 表示该次输入全部通过，3 表示尚有不符，2 表示无效输入或操作。用审计 ID 配合 `select`、`export`、`save` 得到新归档与工作记录；收件方通过 `verify-patch` 用原始材料重算，不需要共享审核目录。输入 ZIP 不被替换，导出也不覆盖同名文件。
 
+如需在 CI 中要求导出的修复全部通过，可执行：
+
+```sh
+edition-switchyard verify-patch harbor-inputs/old.zip harbor-inputs/new.zip harbor-inputs/contract.json repaired.zip report.json --require-pass
+```
+
+其中 `repaired.zip` 和 `report.json` 是 `export`、`save` 得到的成对文件。新参数先验证归档与报告，再依据重新计算的结果判断：全部通过返回 `0`，仍有未通过路径返回 `3`，输入或证据无效返回 `2`。不加 `--require-pass` 时保留原有行为：真实有效的部分修复也返回 `0`。两种模式的 JSON 格式一致，`valid: true` 表示交付证据有效，不表示所有路径已经通过；请同时查看 `counts.remaining`。
+
+契约中的 HTTPS 默认端口 `443`、HTTP 默认端口 `80` 与省略端口时等价；不同协议、主机或实际端口仍不可跨越，超出范围的端口会被拒绝。原始 `gate` 继续检查指定审计的候选构建，导出不会替换原审计。
+
+### 开发与离线测试
+
+在 Python 3.11+ 虚拟环境中，从仓库根目录运行：
+
+```sh
+python -m pip install --require-hashes -r requirements-build.lock
+python -m pip install --no-build-isolation -e ".[dev]"
+ruff check .
+pytest
+python examples/verify_handoff.py
+```
+
+`dev` 声明了固定版本的 pytest 与 Ruff，没有新增运行时依赖。安装依赖后，pytest 使用本地生成的样例、临时目录和回环 HTTP 服务运行，不需要外网、浏览器或演示媒体。原有 unittest 测试保留；pytest 额外执行参数化的来源与端口回归测试。CI 在 Ubuntu/Python 3.11、Windows/Python 3.12 执行检查，并保留 Linux 的 Chromium 验收。完整输入格式与工作流程见 [English README](README.md)。
+
 源码包的 `examples/verify_handoff.py` 对旧版、候选、部分修正、完整修正 4 个样例分别检查实际 HTTP 页面与目标段落；加 `--browser` 可用 Chromium 验证真实点击。在实际业务中不运行导入站点的脚本，不探测外网，不模拟 SPA 或 CDN。请参阅[契约与范围](docs/architecture.md)及[隐私说明](SECURITY.md)。MIT，开发使用 AI 辅助；演示媒体来自实机操作。
