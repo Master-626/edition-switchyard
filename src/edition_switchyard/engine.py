@@ -8,7 +8,6 @@ from hashlib import sha256
 from html import escape
 import json
 import re
-from urllib.parse import urlsplit
 
 from ._html import RouteError
 from ._site import Navigation, Site, member_key, printed, resolve, to_member
@@ -177,7 +176,8 @@ class _Checker:
                 actual=self.page_at.get(member)
                 if not actual:return _side("unknown_page",href,chain,fragment=fragment)
                 identity="path_lang_marker" if doc.markers else "path_lang"
-                out=lambda code:_side(code,href,chain,actual["id"],fragment,identity)
+                def out(code):
+                    return _side(code,href,chain,actual["id"],fragment,identity)
                 if not doc.identity(actual):return out("landing_identity")
                 if actual["id"]!=expected["id"]:
                     if actual["lang"].lower()!=expected["lang"].lower():return out("wrong_language")
