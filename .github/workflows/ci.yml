@@ -1,7 +1,6 @@
 name: Edition gates and real reader journeys
 on:
   push:
-    branches: [main]
   pull_request:
 permissions: {contents: read}
 jobs:
@@ -19,13 +18,24 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with: {python-version: "${{ matrix.python }}"}
-      - run: |
-          python -m pip install --require-hashes -r requirements-build.lock
-          python -m build --wheel --no-isolation
-          python -m pip install --no-index --no-deps --find-links dist edition-switchyard==0.1.0
-          edition-switchyard --version
-          python -m unittest discover -s tests -v
-          python examples/verify_handoff.py
+      - name: Install the locked build toolchain
+        run: python -m pip install --require-hashes -r requirements-build.lock
+      - name: Build the wheel
+        run: python -m build --wheel --no-isolation
+      - name: Install the wheel without runtime dependencies
+        run: python -m pip install --no-index --no-deps --find-links dist edition-switchyard==0.1.0
+      - name: Install the declared development tools
+        run: python -m pip install "dist/edition_switchyard-0.1.0-py3-none-any.whl[dev]"
+      - name: Check the installed CLI
+        run: edition-switchyard --version
+      - name: Lint the whole repository
+        run: ruff check .
+      - name: Run the offline pytest suite
+        run: pytest
+      - name: Preserve the unittest checks
+        run: python -m unittest discover -s tests -v
+      - name: Verify the independent HTTP reader handoff
+        run: python examples/verify_handoff.py
       - name: Click real reader routes, then review and download a patch in Chromium
         if: runner.os == 'Linux'
         shell: bash
@@ -40,6 +50,7 @@ jobs:
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:18769/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:18769/ >/dev/null
           node scripts/browser.cjs http://127.0.0.1:18769 "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/inputs"
       - name: Verify non-first keyboard activation, responsive layouts, and motion fallback
         if: runner.os == 'Linux'
@@ -51,4 +62,5 @@ jobs:
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:18770/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:18770/ >/dev/null
           node scripts/visual.cjs http://127.0.0.1:18770 "$RUNNER_TEMP/visual-evidence" after
