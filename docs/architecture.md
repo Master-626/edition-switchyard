@@ -28,7 +28,7 @@ Export snapshots the selected repairs into another ZIP and re-audits the result;
 
 ## Independent reading test
 
-Install the wheel, then run `python -m unittest discover -s tests -v` and `python examples/verify_handoff.py` in the tagged checkout. That script generates only its own trusted static guide, serves the four observed versions on four loopback origins and independently follows reader links. It checks a reachable but wrong-language page, an absent fragment, the genuinely absent control and the permitted fallback. It checks that unmodified ZIP members survive the patch byte for byte. With Playwright's Chromium available, `python examples/verify_handoff.py --browser` clicks actual links with site scripts and off-origin requests disabled. The production engine has no browser dependency.
+Install the package and its declared development tools using the [README setup](../README.md#develop-and-test), then run `ruff check .`, `pytest` and `python examples/verify_handoff.py` in the tagged checkout. The existing `python -m unittest discover -s tests -v` checks remain available; pytest also collects the parametrized origin regressions. The reader script generates only its own trusted static guide, serves the four observed versions on four loopback origins and independently follows reader links. It checks a reachable but wrong-language page, an absent fragment, the genuinely absent control and the permitted fallback. It checks that unmodified ZIP members survive the patch byte for byte. With Playwright's Chromium available, `python examples/verify_handoff.py --browser` clicks actual links with site scripts and off-origin requests disabled. The production engine has no browser dependency.
 
 ## Rebuild
 
