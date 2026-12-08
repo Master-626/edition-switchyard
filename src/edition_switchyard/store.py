@@ -7,7 +7,8 @@ import os
 import re
 
 from .engine import audit, apply_candidate
-from ._disk import StoreError,Transactions,fail,json_bytes,obj,plain,put,read,sync
+from ._disk import StoreError as StoreError
+from ._disk import Transactions,fail,json_bytes,obj,plain,put,read,sync
 
 MAX_ZIP=32*1024*1024
 MAX_CONTRACT=256*1024

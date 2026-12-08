@@ -30,6 +30,7 @@ def main(argv=None):
     a.add_argument("audit_id");a.add_argument("name");a.add_argument("kind",choices=["zip","report"]);a.add_argument("destination",type=Path)
     a=sub.add_parser("verify-patch",help="Detached replay. An authentic patch can still have unresolved routes.")
     for n in ["old","new","contract","patched","report"]:a.add_argument(n,type=Path)
+    a.add_argument("--require-pass",action="store_true",help="Exit 3 if the authentic patch still has unresolved routes.")
     a=sub.add_parser("gate",help="Exit 3 if the chosen audit still fails; importing the patched ZIP is a separate audit.");a.add_argument("--audit-id")
     a=sub.add_parser("activate");a.add_argument("audit_id")
     sub.add_parser("recover",help="Recover abandoned local transaction staging; preserve published exports.")
@@ -46,6 +47,7 @@ def main(argv=None):
         elif v.cmd=="verify-patch":
             rep=verify_export(read(v.old,MAX_ZIP),read(v.new,MAX_ZIP),read(v.contract,MAX_CONTRACT),read(v.patched,MAX_ZIP),read(v.report,MAX_REPORT))
             out={"valid":True,"replay_audit_id":rep["audit_id"],"counts":rep["counts"]}
+            if v.require_pass and rep["counts"]["remaining"]:rc=3
         else:
             desk=Desk(v.workspace)
             if v.cmd in ("demo","compare","activate"):

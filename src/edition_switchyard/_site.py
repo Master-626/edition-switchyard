@@ -91,6 +91,15 @@ def _decode(s):
         raise Navigation("unsupported_navigation") from None
 
 
+def _origin(value):
+    if value.username is not None or value.password is not None:
+        raise Navigation("outside_mount")
+    scheme=value.scheme.lower()
+    port=value.port
+    if port is None:port={"http":80,"https":443}.get(scheme)
+    return scheme,value.hostname,port
+
+
 def resolve(mount,origin,source,href):
     """Return a same-origin absolute path and decoded fragment; no I/O."""
     if not isinstance(href,str) or len(href)>2048:
@@ -104,7 +113,7 @@ def resolve(mount,origin,source,href):
             raise Navigation("unsupported_navigation")
         value=urlsplit(urljoin(origin+source,href.strip()))
         home=urlsplit(origin)
-        if (value.scheme.lower(),value.netloc.lower())!=(home.scheme.lower(),home.netloc.lower()):
+        if _origin(value)!=_origin(home):
             raise Navigation("outside_mount")
         if value.query:
             raise Navigation("unsupported_navigation")
